@@ -26,7 +26,6 @@ SHARED_WIRING_PATTERNS = [
     "src/layouts/Layout.astro",
     "src/pages/*",
     "src/i18n/*",
-    "src/consts/strings.ts",
     "src/content/config.ts",
     "src/content/*/all.json",
     "src/styles/theme.css",
@@ -49,7 +48,7 @@ SHARED_WIRING_PATTERNS = [
     "public/.well-known/*",
 ]
 
-COPY_PATTERNS = ["src/i18n/ui.ts", "src/i18n/translations.ts", "src/consts/strings.ts", "src/content/*.json", "src/content/*/*.json"]
+COPY_PATTERNS = ["src/i18n/ui.ts", "src/content/*.json", "src/content/*/*.json"]
 CONFIG_PATTERNS = [
     "astro.config.mjs", "vite.ds.config.mjs", "vitest.config.ts", "playwright.config.ts", "tests/astro-modules.d.ts",
     "tsconfig*.json", "package.json", "package-lock.json",

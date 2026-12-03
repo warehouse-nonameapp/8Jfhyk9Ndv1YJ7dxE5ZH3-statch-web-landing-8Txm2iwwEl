@@ -29,8 +29,6 @@ ROWS = [
     ("src/pages/index.astro", "ui", True),
     ("src/pages/en/index.astro", "ui", True),
     ("src/i18n/ui.ts", "copy", True),
-    ("src/i18n/translations.ts", "copy", True),
-    ("src/consts/strings.ts", "copy", True),
     ("src/content/faq/all.json", "copy", True),
     ("src/content/features/all.json", "copy", True),
     ("src/content/config.ts", "logic", True),

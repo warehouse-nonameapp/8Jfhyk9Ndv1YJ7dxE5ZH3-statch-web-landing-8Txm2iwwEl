@@ -78,7 +78,7 @@ Agent(
 
 Spot-check what it reports. Facts to re-check on every run:
 
-- i18n is per route (`src/pages/` and `src/pages/en/`); Astro components use `useTranslations` from `src/i18n/utils.ts` over `src/i18n/ui.ts`, which falls back to Ukrainian for a missing key; each island in `src/components/islands/` carries its own uk/en dictionary and reads `<html lang>` after hydration. `src/i18n/translations.ts` and `src/consts/strings.ts` are imported nowhere.
+- i18n is per route (`src/pages/` and `src/pages/en/`); Astro components use `useTranslations` from `src/i18n/utils.ts` over `src/i18n/ui.ts`, which falls back to Ukrainian for a missing key; each island in `src/components/islands/` carries its own uk/en dictionary and reads `<html lang>` after hydration.
 - Known defects recorded with `test.fail` in `tests/e2e/landing.spec.ts`: images without `width`/`height`; content hidden at `opacity: 0` without JavaScript; the FAQ island rendering Ukrainian on `/en/` before hydration.
 - `src/services/api.ts` calls `/api-proxy` in dev, but `astro.config.mjs` defines no proxy; outside dev it calls the production API.
 - The DS kit, `src/styles/theme.css` and the DS build configs are uncommitted on the current branch: a git worktree made from `HEAD` does not contain them.
@@ -182,7 +182,7 @@ It drives Chrome and returns a judged QA audit through `browser-tester-analyst`.
 After the first foundation and section categories are verified, decide with the user whether to fan out. Parallel `tdd-developer` calls run in worktrees. **Shared wiring is merged by the orchestrator, never edited by a parallel feature agent:**
 
 - `src/layouts/Layout.astro`; the route files under `src/pages/` and `src/pages/en/`;
-- `src/i18n/ui.ts`, `src/i18n/utils.ts` (and `src/i18n/translations.ts`, `src/consts/strings.ts` while they exist);
+- `src/i18n/ui.ts`, `src/i18n/utils.ts`;
 - `src/content/config.ts` and the shared collection files `src/content/*/all.json`;
 - `src/styles/theme.css`, `src/styles/global.css`; the DS barrel `src/components/ds/index.ts` and safelist `src/components/ds/ds.css`;
 - `astro.config.mjs`, `vite.ds.config.mjs`, `tsconfig*.json`, `package.json`, `package-lock.json`, `.github/workflows/deploy.yml`;
