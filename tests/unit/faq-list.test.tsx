@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FAQList } from '../../src/components/islands/FAQList';
 
@@ -31,6 +32,14 @@ describe('FAQList island', () => {
         renderOn('uk');
 
         expect(await screen.findByText(entry.question_uk)).toBeTruthy();
+    });
+
+    it('renders the locale given by the page on the first render, without waiting for hydration', () => {
+        document.documentElement.lang = '';
+        const html = renderToString(<FAQList data={[entry]} locale="en" />);
+
+        expect(html).toContain(entry.question_en);
+        expect(html).not.toContain(entry.question_uk);
     });
 
     it('keeps the answer closed until the question is clicked', async () => {

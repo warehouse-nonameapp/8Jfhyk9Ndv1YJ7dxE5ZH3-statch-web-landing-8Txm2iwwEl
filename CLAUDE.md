@@ -38,7 +38,7 @@ Tests: Vitest (`vitest.config.ts`, built on Astro's `getViteConfig`) and Playwri
 Per-route i18n (Astro `i18n` config: `defaultLocale: "uk"`, `prefixDefaultLocale: false`):
 - Ukrainian pages live in `src/pages/`, English pages in `src/pages/en/`; every page exists in both
 - Section components read `Astro.currentLocale`, the 404 and 500 page components take a `lang` prop; both call `useTranslations(lang)` from `src/i18n/utils.ts` over `src/i18n/ui.ts`, and a key missing in `en` falls back to Ukrainian. The privacy and terms page components take a `lang` prop and hold their own text
-- React islands keep their own uk/en dictionaries and a local `useLocale()` hook that reads `<html lang>` after hydration, so they render Ukrainian until hydrated
+- React islands keep their own uk/en dictionaries and a local `useLocale()` hook that reads `<html lang>` after hydration, so they render Ukrainian until hydrated; `FAQList` takes a `locale` prop from the page instead
 - Content collections have bilingual fields: `question_uk`/`question_en`, etc.
 
 ### Styling

@@ -72,7 +72,6 @@ for (const { lang, path } of LOCALES) {
         });
 
         test('declares width and height on every image', async ({ page }) => {
-            test.fail(true, 'Known defect: most <img> tags have no width/height attributes (CLAUDE.md convention, WEB-20)');
             await page.goto(path);
 
             const unsized = await page.locator('img').evaluateAll((images) =>
@@ -113,14 +112,12 @@ test.describe('without JavaScript', () => {
 
     for (const { lang, path } of LOCALES) {
         test(`shows the ${lang} headline`, async ({ page }) => {
-            test.fail(true, 'Known defect: .animate-on-scroll hides content until a script reveals it (WEB-01 requires a .js gate)');
             await page.goto(path);
 
             await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1', { timeout: 2000 });
         });
 
         test(`renders the FAQ in ${lang} before hydration`, async ({ page }) => {
-            test.fail(lang === 'en', 'Known defect: the FAQ island renders Ukrainian until it hydrates and reads <html lang>');
             await page.goto(path);
 
             await expect(page.getByText(faq[0][`question_${lang}`], { exact: true })).toHaveCount(1, { timeout: 2000 });

@@ -20,6 +20,6 @@ const faqData = faqEntry?.data || [];
         >
             {t('faq_title')}
         </h2>
-        <FAQList client:visible data={faqData} />
+        <FAQList client:visible data={faqData} locale={lang as "uk" | "en"} />
     </div>
 </section>

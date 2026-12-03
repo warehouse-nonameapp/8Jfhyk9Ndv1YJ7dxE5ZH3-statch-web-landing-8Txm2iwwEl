@@ -220,6 +220,8 @@ export const BetaSubscriptionButton = ({ className = "" }: Props) => {
                                     <img
                                         src={`${import.meta.env.BASE_URL}assets/ic_close.svg`}
                                         alt="Close"
+                                        width={32}
+                                        height={32}
                                         style={{ width: 32, height: 32 }}
                                     />
                                 </button>
@@ -361,7 +363,7 @@ export const BetaSubscriptionButton = ({ className = "" }: Props) => {
                                 ) : (
                                     <div className="flex flex-col items-center text-center pt-6 px-5 pb-10 md:p-[40px] animate-in fade-in slide-in-from-bottom-4 duration-500">
                                         <div className="w-[144px] h-[144px] shrink-0 mb-[24px]" style={{ filter: 'drop-shadow(0 0 40px rgba(99, 214, 126, 0.40))' }}>
-                                            <img src={`${import.meta.env.BASE_URL}assets/ic_success.svg`} alt="Success" className="w-[144px] h-[144px]" />
+                                            <img src={`${import.meta.env.BASE_URL}assets/ic_success.svg`} alt="Success" width={144} height={144} className="w-[144px] h-[144px]" />
                                         </div>
                                         <h3
                                             className="font-['Mulish'] text-[20px] md:text-[24px] font-bold text-[#090924] mb-[12px] leading-[130%]"

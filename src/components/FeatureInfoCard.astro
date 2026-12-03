@@ -23,6 +23,8 @@ const { title, description, image, points, orientation = "left" } = Astro.props;
         <img 
             src={image} 
             alt={title} 
+            width="935"
+            height="1959"
             class:list={[
                 "w-[293px] h-[500px] object-contain absolute bottom-[16px] max-w-none z-10",
                 orientation === "right" ? "right-[24px]" : "left-[24px]"
@@ -55,6 +57,8 @@ const { title, description, image, points, orientation = "left" } = Astro.props;
             <img
                 src={image}
                 alt={title}
+                width="935"
+                height="1959"
                 class="w-auto max-w-full max-h-[500px] object-contain relative z-10"
             />
         </div>
