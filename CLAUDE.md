@@ -12,9 +12,11 @@ Landing page for **Statch** — a mobile inventory/sales tracking app. Built wit
 npm run dev      # Dev server at http://localhost:4321
 npm run build    # Production build to ./dist/
 npm run preview  # Preview production build locally
+npm test         # Vitest: unit tests (Node) and React island tests (jsdom) in tests/unit/
+npm run test:e2e # astro build, then Playwright in local Chrome at 375/768/1440 for / and /en/ (tests/e2e/)
 ```
 
-No test runner or linter is configured.
+Tests: Vitest (`vitest.config.ts`, built on Astro's `getViteConfig`) and Playwright (`playwright.config.ts`, preview server on port 4329, `channel: 'chrome'`). `*.test.ts` run in Node (including `.astro` components via the Astro Container API), `*.test.tsx` in jsdom. Requires Node 22.12+. No linter is configured.
 
 ## Architecture
 
@@ -22,23 +24,21 @@ No test runner or linter is configured.
 
 ### Key Directories
 
-- `src/pages/` — File-based routing: `index.astro` (homepage), `privacy.astro`, `terms.astro`, `404.astro`, `500.astro`
-- `src/layouts/Layout.astro` — Master layout (~410 lines) with SEO meta, font preloads, i18n bootstrap script, scroll animation observer
+- `src/pages/` — File-based routing: `index.astro` (homepage), `privacy.astro`, `terms.astro`, `404.astro`, `500.astro`; `src/pages/en/` mirrors them for English
+- `src/layouts/Layout.astro` — Master layout with SEO meta (canonical, hreflang, Open Graph, JSON-LD), font preloads, cookie consent, scroll animation observer
 - `src/components/` — Astro components (static sections)
 - `src/components/islands/` — React components (interactive): `BetaSubscriptionButton.tsx`, `FAQList.tsx`, `FloatingFooter.tsx`
 - `src/content/` — Astro Content Collections: `faq/all.json`, `features/all.json` (bilingual JSON data)
-- `src/i18n/translations.ts` — Full translation dictionary (uk/en)
-- `src/consts/strings.ts` — Hardcoded default strings for Astro components (Ukrainian)
+- `src/i18n/ui.ts` — Translation dictionary (uk/en); `src/i18n/utils.ts` — `getLangFromUrl`, `useTranslations`
 - `src/services/api.ts` — API client for beta signup with retry logic
 - `src/styles/global.css` — Tailwind v4 theme, custom utilities, animations
 
 ### Internationalization
 
-Client-side i18n without page reloads:
-- `Layout.astro` loads translations into `window.i18nTranslations` and provides `window.applyLocale(locale)`
-- Locale stored in `localStorage('locale')`, default: `'uk'`
-- Language changes dispatch a `localechange` CustomEvent
-- Astro templates use `data-i18n="key"` attributes; React islands use a `useLocale()` hook
+Per-route i18n (Astro `i18n` config: `defaultLocale: "uk"`, `prefixDefaultLocale: false`):
+- Ukrainian pages live in `src/pages/`, English pages in `src/pages/en/`; every page exists in both
+- Section components read `Astro.currentLocale`, the 404 and 500 page components take a `lang` prop; both call `useTranslations(lang)` from `src/i18n/utils.ts` over `src/i18n/ui.ts`, and a key missing in `en` falls back to Ukrainian. The privacy and terms page components take a `lang` prop and hold their own text
+- React islands keep their own uk/en dictionaries and a local `useLocale()` hook that reads `<html lang>` after hydration, so they render Ukrainian until hydrated
 - Content collections have bilingual fields: `question_uk`/`question_en`, etc.
 
 ### Styling
