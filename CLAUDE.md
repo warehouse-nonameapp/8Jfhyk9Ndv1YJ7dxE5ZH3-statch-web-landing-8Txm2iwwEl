@@ -4,65 +4,57 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Landing page for **Statch** — a mobile inventory/sales tracking app. Built with Astro (static site generator) + React islands for interactivity. Bilingual: Ukrainian (default) / English. Deployed to GitHub Pages at https://statch.io.
+Landing page for **Statch**, a mobile inventory/sales tracking app. Astro 5 static site with React 19 islands, Tailwind v4. Ukrainian (default) and English. Deployed to GitHub Pages at https://statch.io. The directory also contains a React design-system kit that is built separately from the site.
 
 ## Commands
 
 ```bash
-npm run dev      # Dev server at http://localhost:4321
-npm run build    # Production build to ./dist/
-npm run preview  # Preview production build locally
-npm test         # Vitest: unit tests (Node) and React island tests (jsdom) in tests/unit/
-npm run test:e2e # astro build, then Playwright in local Chrome at 375/768/1440 for / and /en/ (tests/e2e/)
+npm run dev       # Dev server at http://localhost:4321
+npm run build     # Site build to ./dist/
+npm run preview   # Preview the site build
+npm run build:ds  # Design-system kit to ./dist-ds/ (also type-checks the kit)
+npm test          # Vitest: unit tests (Node) and React island tests (jsdom) in tests/unit/
+npm run test:e2e  # astro build, then Playwright in local Chrome at 375/768/1440 for / and /en/ (tests/e2e/)
 ```
 
 Tests: Vitest (`vitest.config.ts`, built on Astro's `getViteConfig`) and Playwright (`playwright.config.ts`, preview server on port 4329, `channel: 'chrome'`). `*.test.ts` run in Node (including `.astro` components via the Astro Container API), `*.test.tsx` in jsdom. Requires Node 22.12+. No linter is configured.
 
-## Architecture
+No test runner or linter is configured.
 
-**Astro 5 + React 19 Islands** — Most content is static Astro components (zero client JS). Interactive parts use React "islands" hydrated via client directives (`client:load`, `client:visible`).
+## Site architecture
 
-### Key Directories
+- **Routing and language**: the URL decides the language. `src/pages/*.astro` is Ukrainian, `src/pages/en/*.astro` is English; add or change pages in both. Components read `Astro.currentLocale`. Privacy, terms and error pages are thin wrappers around `src/components/pages/*Page.astro`, which take a `lang` prop; legal copy is inline in those components.
+- **Composition**: pages assemble sections inside `src/layouts/Layout.astro` (SEO/hreflang metadata, font preloads, `CookieConsent`, the `.animate-on-scroll` IntersectionObserver and global animations).
+- **Content**: `src/content/{faq,features}/all.json`, read with `getEntry`, with `*_uk` / `*_en` fields; schema in `src/content/config.ts`.
+- **Islands**: `src/components/islands/`, named exports, hydrated with `client:load` or `client:visible`. They detect language from `document.documentElement.lang` after mount, so they render Ukrainian until hydrated; `FAQList` takes a `locale` prop from the page instead.
 
-- `src/pages/` — File-based routing: `index.astro` (homepage), `privacy.astro`, `terms.astro`, `404.astro`, `500.astro`; `src/pages/en/` mirrors them for English
-- `src/layouts/Layout.astro` — Master layout with SEO meta (canonical, hreflang, Open Graph, JSON-LD), font preloads, cookie consent, scroll animation observer
-- `src/components/` — Astro components (static sections)
-- `src/components/islands/` — React components (interactive): `BetaSubscriptionButton.tsx`, `FAQList.tsx`, `FloatingFooter.tsx`
-- `src/content/` — Astro Content Collections: `faq/all.json`, `features/all.json` (bilingual JSON data)
-- `src/i18n/ui.ts` — Translation dictionary (uk/en); `src/i18n/utils.ts` — `getLangFromUrl`, `useTranslations`
-- `src/services/api.ts` — API client for beta signup with retry logic
-- `src/styles/global.css` — Tailwind v4 theme, custom utilities, animations
+### Where copy lives
 
-### Internationalization
+- Astro components: `src/i18n/ui.ts` through `useTranslations(lang)` from `src/i18n/utils.ts`.
+- `BetaSubscriptionButton.tsx` has its own `translationsMap`; editing `ui.ts` does not change it.
+- Page titles and OG descriptions are props passed to `Layout` in each page file.
 
-Per-route i18n (Astro `i18n` config: `defaultLocale: "uk"`, `prefixDefaultLocale: false`):
-- Ukrainian pages live in `src/pages/`, English pages in `src/pages/en/`; every page exists in both
-- Section components read `Astro.currentLocale`, the 404 and 500 page components take a `lang` prop; both call `useTranslations(lang)` from `src/i18n/utils.ts` over `src/i18n/ui.ts`, and a key missing in `en` falls back to Ukrainian. The privacy and terms page components take a `lang` prop and hold their own text
-- React islands keep their own uk/en dictionaries and a local `useLocale()` hook that reads `<html lang>` after hydration, so they render Ukrainian until hydrated; `FAQList` takes a `locale` prop from the page instead
-- Content collections have bilingual fields: `question_uk`/`question_en`, etc.
+`CoreFeatures.astro` (with `BetaTestBanner.astro`) is not used by any page.
 
-### Styling
+## Design-system kit (`src/components/ds/`)
 
-- **Tailwind CSS v4** via `@tailwindcss/vite` plugin (not PostCSS)
-- Color theme defined with `@theme` in `src/styles/global.css` (primary: `#1C4FD8`, background-dark: `#0D0E10`, etc.)
-- Font: **Mulish** (400, 600, 700, 800) with Latin & Cyrillic WOFF2 variants preloaded
-- Scroll animations: `.animate-on-scroll` elements get `.is-visible` class via IntersectionObserver
-- Custom classes: `.btn-gradient-border`, `.bg-gradient-light`, `.bg-gradient-dark`
+React components published to a Claude Design artifact; the live site does not import them. Read `.design-sync/NOTES.md` before changing or re-syncing, and keep `.design-sync/conventions.md` and the previews in `.design-sync/previews/` in step.
 
-### API
+- `src/styles/theme.css` holds the `@theme` tokens for **both** site and kit: a token change changes the live site.
+- `global.css` excludes the kit with `@source not "../components/ds"`. `ds.css` safelists utilities with `@source inline(...)`; keep that list in step with the conventions doc.
+- Export new components from `ds/index.ts`; each prop type and component carries JSDoc, which feeds the generated docs.
 
-Beta signup endpoint: `POST https://api.statch.io/api/Service/signup-to-beta-test`
-- Dev uses `/api-proxy` (local proxy), production uses the real URL
-- Switched via `import.meta.env.DEV`
+## Styling
 
-### Deployment
+- Tailwind v4 through `@tailwindcss/vite`.
+- Mulish 400/600/700/800, latin and Cyrillic WOFF2 in `public/fonts/`.
+- Mobile-first with `md:`, `lg:`, `xl:` breakpoints.
+- WebP images for mobile, PNG for desktop; set width and height.
 
-GitHub Actions (`.github/workflows/deploy.yml`): push to `main` → Astro build → GitHub Pages.
+## API
 
-## Conventions
+Beta signup: `POST /api/Service/signup-to-beta-test` (`src/services/api.ts`), base `https://api.statch.io` in production and `/api-proxy` in dev. `astro.config.mjs` defines no proxy for `/api-proxy`, so signup does not reach the API from the dev server.
 
-- **Astro components**: PascalCase `.astro` files with frontmatter (`---`) for imports/data fetching
-- **React islands**: PascalCase `.tsx` in `src/components/islands/`, exported as named exports
-- **Responsive**: Mobile-first with Tailwind breakpoints (`md:`, `lg:`, `xl:`)
-- **Bilingual content**: Always provide both `uk` and `en` variants in data and translations
-- **Images**: WebP for mobile, PNG for desktop; always set width/height to prevent layout shift
+## Deployment
+
+`.github/workflows/deploy.yml`: push to `main` builds and deploys to GitHub Pages. `public/CNAME` and `public/.well-known/assetlinks.json` must keep shipping.
