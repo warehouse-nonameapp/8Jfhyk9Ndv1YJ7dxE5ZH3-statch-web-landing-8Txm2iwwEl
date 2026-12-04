@@ -14,12 +14,14 @@ interface FAQItemData {
 
 interface FAQListProps {
     data: FAQItemData[];
+    locale?: Locale;
 }
 
-function useLocale(): Locale {
-    const [locale, setLocale] = useState<Locale>('uk');
+function useLocale(initial?: Locale): Locale {
+    const [locale, setLocale] = useState<Locale>(initial ?? 'uk');
 
     useEffect(() => {
+        if (initial) return;
         const lang = document.documentElement.lang as Locale;
         if (lang === 'uk' || lang === 'en') {
             setLocale(lang);
@@ -29,8 +31,8 @@ function useLocale(): Locale {
     return locale;
 }
 
-export const FAQList = ({ data }: FAQListProps) => {
-    const locale = useLocale();
+export const FAQList = ({ data, locale: initialLocale }: FAQListProps) => {
+    const locale = useLocale(initialLocale);
 
     return (
         <div className="flex flex-col gap-2">

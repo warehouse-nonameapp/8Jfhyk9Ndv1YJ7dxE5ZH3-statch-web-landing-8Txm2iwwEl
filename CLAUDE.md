@@ -13,7 +13,11 @@ npm run dev       # Dev server at http://localhost:4321
 npm run build     # Site build to ./dist/
 npm run preview   # Preview the site build
 npm run build:ds  # Design-system kit to ./dist-ds/ (also type-checks the kit)
+npm test          # Vitest: unit tests (Node) and React island tests (jsdom) in tests/unit/
+npm run test:e2e  # astro build, then Playwright in local Chrome at 375/768/1440 for / and /en/ (tests/e2e/)
 ```
+
+Tests: Vitest (`vitest.config.ts`, built on Astro's `getViteConfig`) and Playwright (`playwright.config.ts`, preview server on port 4329, `channel: 'chrome'`). `*.test.ts` run in Node (including `.astro` components via the Astro Container API), `*.test.tsx` in jsdom. Requires Node 22.12+. No linter is configured.
 
 No test runner or linter is configured.
 
@@ -22,13 +26,12 @@ No test runner or linter is configured.
 - **Routing and language**: the URL decides the language. `src/pages/*.astro` is Ukrainian, `src/pages/en/*.astro` is English; add or change pages in both. Components read `Astro.currentLocale`. Privacy, terms and error pages are thin wrappers around `src/components/pages/*Page.astro`, which take a `lang` prop; legal copy is inline in those components.
 - **Composition**: pages assemble sections inside `src/layouts/Layout.astro` (SEO/hreflang metadata, font preloads, `CookieConsent`, the `.animate-on-scroll` IntersectionObserver and global animations).
 - **Content**: `src/content/{faq,features}/all.json`, read with `getEntry`, with `*_uk` / `*_en` fields; schema in `src/content/config.ts`.
-- **Islands**: `src/components/islands/`, named exports, hydrated with `client:load` or `client:visible`. They detect language from `document.documentElement.lang` after mount.
+- **Islands**: `src/components/islands/`, named exports, hydrated with `client:load` or `client:visible`. They detect language from `document.documentElement.lang` after mount, so they render Ukrainian until hydrated; `FAQList` takes a `locale` prop from the page instead.
 
 ### Where copy lives
 
 - Astro components: `src/i18n/ui.ts` through `useTranslations(lang)` from `src/i18n/utils.ts`.
 - `BetaSubscriptionButton.tsx` has its own `translationsMap`; editing `ui.ts` does not change it.
-- `src/i18n/translations.ts` and `src/consts/strings.ts` are not imported anywhere.
 - Page titles and OG descriptions are props passed to `Layout` in each page file.
 
 `CoreFeatures.astro` (with `BetaTestBanner.astro`) is not used by any page.
